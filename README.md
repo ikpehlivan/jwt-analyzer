@@ -170,13 +170,9 @@ This simulates a real-world pentesting scenario where weak signing keys are used
 
 
 
-\### 1️⃣ Clone the repository
+1️⃣ Clone the repository
 
-
-
-```bash
-
-git clone https://github.com/yourusername/jwt-analyzer.git
+git clone https://github.com/ikpehlivan/jwt-analyzer.git
 
 cd jwt-analyzer
 
