@@ -18,7 +18,7 @@ This project demonstrates practical JWT security assessment techniques commonly 
 
 
 
-This tool is intended for \*\*authorized security testing and educational purposes only\*\*.
+This tool is intended for **authorized security testing and educational purposes only**.
 
 
 
