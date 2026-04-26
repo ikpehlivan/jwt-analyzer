@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" width="400" alt="JWT Analyzer Tool Logo">
+</p>
+
 # JWT Analyzer Tool
 A lightweight Python-based CLI tool designed to analyze JSON Web Tokens (JWT) for common security misconfigurations and weaknesses.
 This project demonstrates practical JWT security assessment techniques commonly encountered during web application and API penetration testing.
