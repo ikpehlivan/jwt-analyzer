@@ -93,46 +93,38 @@ python jwt_analyzer.py -t <JWT_TOKEN> -w wordlists/custom.txt
 
 
 📄 Sample Output
-
+```
 {
+"header": {
+"alg": "HS256",
+"typ": "JWT"
+},
 
-&nbsp;   "header": {
+"payload": {
+"sub": "1234567890",
+"role": "admin",
+"exp": 1700000000
+   },
 
-&nbsp;       "alg": "HS256",
+   "alg_none_check": {
 
-&nbsp;       "typ": "JWT"
+       "vulnerable": false
 
-&nbsp;   },
+   },
 
-&nbsp;   "payload": {
+   "expiration_check": {
 
-&nbsp;       "sub": "1234567890",
+       "valid": true
 
-&nbsp;       "role": "admin",
+   },
 
-&nbsp;       "exp": 1700000000
+   "weak_secret_check": {
 
-&nbsp;   },
+       "brute_force": "Weak secret found",
 
-&nbsp;   "alg_none_check": {
+       "secret": "secret"
 
-&nbsp;       "vulnerable": false
-
-&nbsp;   },
-
-&nbsp;   "expiration_check": {
-
-&nbsp;       "valid": true
-
-&nbsp;   },
-
-&nbsp;   "weak_secret_check": {
-
-&nbsp;       "brute_force": "Weak secret found",
-
-&nbsp;       "secret": "secret"
-
-&nbsp;   }
+   }
 
 }
-
+```
