@@ -1,1 +1,2 @@
-pyjwt>=2.8.0
+# optional: only needed for RSA/EC signature verification (-p with a real key match)
+cryptography>=41.0

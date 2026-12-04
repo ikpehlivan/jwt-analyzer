@@ -1,134 +1,81 @@
 <p align="center">
-  <img src="assets/logo.png" width="400" alt="JWT Analyzer Tool Logo">
+  <img src="assets/logo.png" width="400" alt="JWT Analyzer">
 </p>
 
-# JWT Analyzer Tool
-A lightweight Python-based CLI tool designed to analyze JSON Web Tokens (JWT) for common security misconfigurations and weaknesses.
-This project demonstrates practical JWT security assessment techniques commonly encountered during web application and API penetration testing.
+<h1 align="center">JWT Analyzer</h1>
 
----
-# ⚠️ Disclaimer
+<p align="center">
+Take a JSON Web Token apart, find the usual ways it breaks, and get back a
+forged token you can actually throw at the server.
+</p>
 
-This tool is intended for **authorized security testing and educational purposes only**.
-Do not use this tool against systems without explicit written permission.
-The author assumes no responsibility for misuse.
-
----
-# 🎯 Project Purpose
-
-JSON Web Tokens are widely used for authentication and authorization in modern web applications and APIs.
-However, improper implementation may introduce serious vulnerabilities such as:
-- Algorithm confusion
-- `alg=none` bypass
-- Weak HMAC secrets
-- Expired or improperly validated tokens
-
-This tool provides a structured way to analyze JWT tokens from a security perspective.
+<p align="center">
+<img alt="python" src="https://img.shields.io/badge/python-3.8%2B-blue">
+<img alt="deps" src="https://img.shields.io/badge/core-stdlib%20only-success">
+<img alt="tests" src="https://img.shields.io/badge/tests-17%20passing-success">
+<img alt="license" src="https://img.shields.io/badge/license-MIT-lightgrey">
+</p>
 
 ---
 
-# 🔍 Features
+The decoding, the HMAC brute force, the `alg=none`/`kid`/`jku` checks and the
+token forging all run on a stock Python install. The only thing that needs an
+extra package is verifying an RSA/EC signature against a public key; for that,
+install `cryptography`. Without it those couple of checks just say they were
+skipped.
 
-# 1️⃣ JWT Decoding (Without Verification)
-- Decodes header and payload
-- Parses JSON safely
-- Does not validate signature at this stage
-- Useful for manual inspection
+## Usage
 
----
-
-# 2️⃣ `alg=none` Detection
-
-Detects insecure configurations where:
-
-"alg": "none"
-If accepted by the backend, this may allow authentication bypass.
-
----
-# 3️⃣ Expiration Validation
-
-Checks:
-- `exp` claim presence
-- Whether the token is expired
-- Current UNIX timestamp comparison
-Identifies improperly validated or expired tokens.
-
----
-# 4️⃣ Weak Secret Brute-Force (HS256 Only)
-
-If algorithm is `HS256`:
-- Loads a small wordlist
-- Attempts signature validation using common weak secrets
-- Detects misconfigured HMAC signing keys
-
-Example weak secrets:
-- secret
-- admin
-- password
-- 123456
-
-
-
-This simulates a real-world pentesting scenario where weak signing keys are used.
-
----
-# ⚙️ Installation
-
-
-
-1️⃣ Clone the repository
-git clone https://github.com/ikpehlivan/jwt-analyzer.git
-cd jwt-analyzer
-
-2️⃣ Install dependencies
-pip install -r requirements.txt
-
-Python 3.10+ recommended.
-
-
-
-🚀 Usage
-Analyze a Token
-python jwt_analyzer.py -t <JWT_TOKEN>
-
-
-Specify Custom Wordlist
-python jwt_analyzer.py -t <JWT_TOKEN> -w wordlists/custom.txt
-
-
-📄 Sample Output
 ```
-{
-"header": {
-"alg": "HS256",
-"typ": "JWT"
-},
-
-"payload": {
-"sub": "1234567890",
-"role": "admin",
-"exp": 1700000000
-   },
-
-   "alg_none_check": {
-
-       "vulnerable": false
-
-   },
-
-   "expiration_check": {
-
-       "valid": true
-
-   },
-
-   "weak_secret_check": {
-
-       "brute_force": "Weak secret found",
-
-       "secret": "secret"
-
-   }
-
-}
+python3 jwt_analyzer.py <token>
 ```
+
+Pass the token as an argument or pipe it in on stdin.
+
+```
+# try a list of secrets against an HS* token
+python3 jwt_analyzer.py <token> -w wordlists/common_secrets.txt
+
+# test the RS256 -> HS256 confusion with the server's public key
+python3 jwt_analyzer.py <token> -p server_pub.pem
+
+# get something to send
+python3 jwt_analyzer.py <token> --forge-none
+python3 jwt_analyzer.py <token> --forge-secret hunter2
+
+# JSON, for scripting
+python3 jwt_analyzer.py <token> --json
+```
+
+It exits non-zero when something high or critical turns up, which is handy in a
+pipeline.
+
+## What it checks
+
+- **alg=none** - header claims the token is unsigned. If the backend honours it,
+  every claim is yours. `--forge-none` builds the token to prove it.
+- **weak HMAC secret** - brute forces HS256/384/512 against a wordlist. A hit
+  lets you re-sign as anyone with `--forge-secret`.
+- **RS -> HS confusion** - if the service verifies with a public key but can be
+  tricked into treating it as an HMAC secret, you sign your own tokens with a
+  value you already have. `-p` builds the forgery; with `cryptography` installed
+  it also confirms the key really matches the token.
+- **kid tricks** - a `kid` that looks like a file path (`../../`) or carries
+  quotes / SQL. The lookup behind it is often injectable.
+- **jku / x5u / jwk** - headers that make the verifier fetch or trust a key you
+  control. SSRF at best, outright forgery at worst.
+- **claims** - missing `exp`, already expired, `nbf`/`iat` that don't line up.
+
+## The confusion check, honestly
+
+You can't prove algorithm confusion from the token alone - it depends on what
+the server's verification code does. So the tool hands you the forged token and
+tells you whether the public key matches; confirming it means sending the token
+and seeing if you get in.
+
+## wordlists/
+
+`common_secrets.txt` is a short starter list. For real work point `-w` at
+rockyou or a JWT-specific list.
+
+Use it only on tokens you're allowed to test.
